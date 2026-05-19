@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Server & AD DS Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #020818;
+  --bg-secondary: #050f2a;
+  --bg-card: rgba(8, 20, 55, 0.7);
+  --bg-glass: rgba(10, 25, 65, 0.5);
+  --accent-blue: #1a6cf0;
+  --accent-cyan: #00c8ff;
+  --accent-glow: rgba(26, 108, 240, 0.3);
+  --accent-cyan-glow: rgba(0, 200, 255, 0.15);
+  --text-primary: #e8f0ff;
+  --text-secondary: #7a9bc8;
+  --text-muted: #445577;
+  --border: rgba(26, 108, 240, 0.2);
+  --border-bright: rgba(0, 200, 255, 0.35);
+  --success: #00e87a;
+  --warning: #f0a500;
+  --danger: #e03050;
+  --mono: 'JetBrains Mono', monospace;
+  --heading: 'Orbitron', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--body);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--accent-blue); border-radius: 2px; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(2, 8, 24, 0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-brand {
+  font-family: var(--heading);
+  font-size: 0.75rem;
+  color: var(--accent-cyan);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.nav-status {
+  display: flex; gap: 1.5rem; align-items: center;
+}
+.status-dot {
+  display: flex; align-items: center; gap: 0.4rem;
+  font-size: 0.65rem; font-family: var(--mono);
+  color: var(--text-secondary);
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%,100%{opacity:1;} 50%{opacity:0.4;}
+}
+.nav-links {
+  display: flex; gap: 0.5rem;
+}
+.nav-link {
+  font-size: 0.65rem; font-family: var(--mono);
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.nav-link:hover {
+  color: var(--accent-cyan);
+  border-color: var(--border-bright);
+  background: var(--accent-cyan-glow);
+}
+
+/* ─── SECTIONS ─── */
+section { scroll-margin-top: 60px; }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden;
+  padding: 80px 2rem 4rem;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(26,108,240,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 80%, rgba(0,200,255,0.06) 0%, transparent 60%),
+    linear-gradient(180deg, #020818 0%, #030d22 100%);
+}
+
+.grid-overlay {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(26,108,240,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,108,240,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+}
+
+.hero-badge {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border: 1px solid var(--border-bright);
+  border-radius: 2px;
+  background: rgba(0,200,255,0.05);
+  margin-bottom: 2rem;
+  animation: fadeUp 0.8s ease both;
+}
+
+.hero h1 {
+  font-family: var(--heading);
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.15;
+  max-width: 900px;
+  animation: fadeUp 0.8s 0.15s ease both;
+  background: linear-gradient(135deg, #e8f0ff 0%, #7ab8f5 50%, #1a6cf0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  max-width: 700px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  margin-top: 1.5rem;
+  animation: fadeUp 0.8s 0.3s ease both;
+  line-height: 1.7;
+}
+
+.hero-feed {
+  margin-top: 2.5rem;
+  animation: fadeUp 0.8s 0.45s ease both;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.5rem;
+  width: 100%;
+  max-width: 500px;
+  backdrop-filter: blur(10px);
+}
+
+.feed-title {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+}
+
+.feed-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 5px 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  opacity: 0;
+  animation: feedIn 0.5s forwards;
+}
+.feed-item:nth-child(2){animation-delay:0.8s;}
+.feed-item:nth-child(3){animation-delay:1.3s;}
+.feed-item:nth-child(4){animation-delay:1.8s;}
+.feed-item:nth-child(5){animation-delay:2.3s;}
+.feed-item:nth-child(6){animation-delay:2.8s;}
+.feed-item:nth-child(7){animation-delay:3.3s;}
+
+@keyframes feedIn {
+  from{opacity:0;transform:translateX(-10px);}
+  to{opacity:1;transform:translateX(0);}
+}
+
+.feed-icon { color: var(--success); font-size: 0.65rem; }
+
+.hero-buttons {
+  display: flex; gap: 1rem; margin-top: 2rem;
+  animation: fadeUp 0.8s 0.6s ease both;
+  flex-wrap: wrap; justify-content: center;
+}
+
+.btn-primary {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  padding: 12px 28px;
+  background: var(--accent-blue);
+  color: #fff;
+  border: 1px solid var(--accent-blue);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-transform: uppercase;
+}
+.btn-primary:hover {
+  background: transparent;
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 20px rgba(0,200,255,0.2);
+}
+
+.btn-secondary {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  padding: 12px 28px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-transform: uppercase;
+}
+.btn-secondary:hover {
+  color: var(--accent-cyan);
+  border-color: var(--border-bright);
+}
+
+/* ─── AD TOPOLOGY ANIMATION ─── */
+.hero-topology {
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 260px;
+  opacity: 0.35;
+}
+
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ─── SECTION WRAPPER ─── */
+.section-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5rem 2rem;
+}
+
+.section-header {
+  margin-bottom: 3rem;
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 3px;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-bright), transparent);
+  max-width: 200px;
+}
+
+.section-title {
+  font-family: var(--heading);
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.section-desc {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  max-width: 650px;
+}
+
+/* ─── GLASS CARD ─── */
+.glass-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  padding: 1.75rem;
+  transition: border-color 0.25s, transform 0.25s;
+}
+.glass-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+}
+
+/* ─── SPLIT COMPARISON ─── */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.split-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s;
+}
+.split-card:hover { border-color: var(--border-bright); }
+
+.split-card.client::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #6090d0, transparent);
+}
+.split-card.server::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+}
+
+.split-tag {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 2px;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+.client .split-tag { background: rgba(96,144,208,0.15); color: #6090d0; border: 1px solid rgba(96,144,208,0.3); }
+.server .split-tag { background: rgba(0,200,255,0.1); color: var(--accent-cyan); border: 1px solid rgba(0,200,255,0.3); }
+
+.split-title {
+  font-family: var(--heading);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+.split-item {
+  display: flex; gap: 0.6rem; align-items: flex-start;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.split-item::before {
+  content: '→';
+  color: var(--accent-cyan);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* ─── FLOW DIAGRAM ─── */
+.flow-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 2rem auto;
+  max-width: 400px;
+}
+
+.flow-node {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 2rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  text-align: center;
+  width: 100%;
+  transition: border-color 0.25s;
+}
+.flow-node.active {
+  border-color: var(--accent-cyan);
+  background: rgba(0,200,255,0.08);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 20px rgba(0,200,255,0.1);
+}
+.flow-node.success {
+  border-color: var(--success);
+  background: rgba(0,232,122,0.08);
+  color: var(--success);
+}
+.flow-node.danger {
+  border-color: var(--danger);
+  background: rgba(224,48,80,0.08);
+  color: var(--danger);
+}
+
+.flow-arrow {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  padding: 2px 0;
+}
+
+/* ─── ROLE CARDS GRID ─── */
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.role-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.role-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 2px;
+  background: var(--gradient);
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+.role-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+.role-card:hover::after { transform: scaleX(1); }
+
+.role-icon {
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.role-name {
+  font-family: var(--heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.role-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.role-badge {
+  margin-top: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* ─── CODE/TERMINAL ─── */
+.code-block {
+  background: #010812;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: #7ab8f5;
+  overflow-x: auto;
+  position: relative;
+}
+.code-block .prompt { color: var(--success); }
+.code-block .output { color: var(--text-secondary); margin-left: 1rem; }
+.code-block .comment { color: var(--text-muted); }
+.code-block .value { color: var(--accent-cyan); }
+
+.terminal-header {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.75rem;
+}
+.t-dot { width: 10px; height: 10px; border-radius: 50%; }
+.t-dot.r{background:#e03050;} .t-dot.y{background:#f0a500;} .t-dot.g{background:#00e87a;}
+.t-title { font-size: 0.65rem; color: var(--text-muted); margin-left: auto; }
+
+/* ─── INTERACTIVE TERMINAL SIMULATOR ─── */
+.terminal-sim {
+  background: #010812;
+  border: 1px solid var(--border-bright);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 2rem;
+}
+.terminal-sim-header {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(26,108,240,0.1);
+  border-bottom: 1px solid var(--border);
+}
+.terminal-sim-body {
+  padding: 1.25rem;
+  min-height: 300px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+.terminal-output-line {
+  margin-bottom: 2px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+.terminal-output-line.cmd { color: var(--success); }
+.terminal-output-line.info { color: var(--accent-cyan); }
+.terminal-output-line.err { color: var(--danger); }
+.terminal-input-row {
+  display: flex; align-items: center; gap: 0.5rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.terminal-prompt { color: var(--success); flex-shrink: 0; }
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #e8f0ff;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  caret-color: var(--accent-cyan);
+}
+.cmd-hints {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.cmd-hint {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cmd-hint:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgba(0,200,255,0.08);
+}
+
+/* ─── STEP LIST ─── */
+.step-list { margin-top: 1.5rem; }
+.step-item {
+  display: flex; gap: 1.25rem; align-items: flex-start;
+  padding: 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+.step-item:hover {
+  background: var(--bg-glass);
+  border-color: var(--border);
+}
+.step-num {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-blue);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent-cyan);
+  flex-shrink: 0;
+}
+.step-content { flex: 1; }
+.step-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+.step-desc {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.step-code {
+  margin-top: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--accent-cyan);
+  background: rgba(0,200,255,0.06);
+  padding: 4px 10px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* ─── ANALOGY BOX ─── */
+.analogy-box {
+  background: rgba(26,108,240,0.08);
+  border: 1px solid rgba(26,108,240,0.25);
+  border-left: 3px solid var(--accent-blue);
+  border-radius: 0 8px 8px 0;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0;
+}
+.analogy-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  color: var(--accent-blue);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.analogy-text { font-size: 0.88rem; color: var(--text-secondary); }
+
+/* ─── INFO GRID ─── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.info-item {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  text-align: center;
+}
+.info-value {
+  font-family: var(--heading);
+  font-size: 1.5rem;
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+.info-label { font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.25rem; }
+
+/* ─── TABLE ─── */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+}
+.compare-table th {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.compare-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(26,108,240,0.08);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+.compare-table tr:hover td { background: rgba(26,108,240,0.04); }
+.td-label { color: var(--text-primary); font-weight: 500; }
+.td-cyan { color: var(--accent-cyan); font-family: var(--mono); font-size: 0.8rem; }
+.td-green { color: var(--success); }
+.td-red { color: var(--danger); }
+
+/* ─── QUIZ ─── */
+.quiz-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+.quiz-q {
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-bottom: 1.25rem;
+}
+.quiz-options {
+  display: flex; flex-direction: column; gap: 0.5rem;
+}
+.quiz-opt {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  font-family: var(--body);
+  background: transparent;
+  text-align: left;
+}
+.quiz-opt:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+.quiz-opt.correct {
+  border-color: var(--success) !important;
+  background: rgba(0,232,122,0.08) !important;
+  color: var(--success) !important;
+}
+.quiz-opt.wrong {
+  border-color: var(--danger) !important;
+  background: rgba(224,48,80,0.08) !important;
+  color: var(--danger) !important;
+}
+.quiz-feedback {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok { background: rgba(0,232,122,0.08); color: var(--success); }
+.quiz-feedback.bad { background: rgba(224,48,80,0.08); color: var(--danger); }
+
+/* ─── PROGRESS ─── */
+.progress-bar-wrap {
+  background: rgba(26,108,240,0.1);
+  border-radius: 4px;
+  height: 6px;
+  margin: 0.5rem 0;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+  transition: width 0.5s ease;
+}
+
+/* ─── AUTH FLOW ANIMATION ─── */
+.auth-flow-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 2rem auto;
+  max-width: 500px;
+  position: relative;
+}
+
+.auth-node {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 2rem;
+  text-align: center;
+  width: 100%;
+  position: relative;
+  transition: all 0.3s;
+}
+.auth-node .node-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.25rem;
+}
+.auth-node .node-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.auth-node.highlight {
+  border-color: var(--accent-cyan);
+  background: rgba(0,200,255,0.08);
+  box-shadow: 0 0 20px rgba(0,200,255,0.15);
+}
+.auth-node.highlight .node-title { color: var(--accent-cyan); }
+
+.auth-connector {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 4px 0;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-family: var(--mono);
+  letter-spacing: 1px;
+}
+.auth-connector .arrow-line {
+  width: 1px; height: 24px;
+  background: linear-gradient(180deg, var(--border-bright), transparent);
+  margin-bottom: 2px;
+}
+
+.auth-play-btn {
+  margin-top: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  padding: 8px 20px;
+  background: transparent;
+  color: var(--accent-cyan);
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.auth-play-btn:hover { background: rgba(0,200,255,0.08); }
+
+/* ─── AD HIERARCHY ─── */
+.ad-tree {
+  display: flex; flex-direction: column; align-items: center;
+  margin: 2rem 0;
+}
+.ad-level {
+  display: flex; gap: 1rem; justify-content: center;
+  margin-bottom: 0;
+}
+.ad-node {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-align: center;
+  transition: all 0.25s;
+}
+.ad-node:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.ad-node.forest { border-color: var(--accent-cyan); color: var(--accent-cyan); background: rgba(0,200,255,0.06); }
+.ad-node.domain { border-color: var(--accent-blue); color: #7ab8f5; }
+.ad-node.ou { border-color: rgba(96,144,208,0.4); }
+.ad-line {
+  width: 1px; height: 30px;
+  background: linear-gradient(180deg, var(--border-bright), transparent);
+  margin: 0 auto;
+}
+.ad-spread {
+  display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;
+}
+
+/* ─── IP CONFIG VISUAL ─── */
+.ip-config-box {
+  background: #010812;
+  border: 1px solid var(--border-bright);
+  border-radius: 10px;
+  padding: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+.ip-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(26,108,240,0.08);
+}
+.ip-row:last-child { border-bottom: none; }
+.ip-key { color: var(--text-muted); }
+.ip-val { color: var(--accent-cyan); }
+
+/* ─── SCENARIO CARDS ─── */
+.scenario-wrap {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;
+}
+.scenario-card {
+  background: var(--bg-glass);
+  border-radius: 10px;
+  padding: 1.75rem;
+  border: 1px solid var(--border);
+}
+.scenario-card.bad { border-left: 3px solid var(--danger); }
+.scenario-card.good { border-left: 3px solid var(--success); }
+
+.scenario-title {
+  font-family: var(--heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.scenario-card.bad .scenario-title { color: var(--danger); }
+.scenario-card.good .scenario-title { color: var(--success); }
+
+/* ─── NTDS VISUAL ─── */
+.storage-cards {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;
+}
+.storage-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.75rem;
+  position: relative;
+  overflow: hidden;
+}
+.storage-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.storage-card.ntds::before { background: linear-gradient(90deg, transparent, var(--accent-blue), transparent); }
+.storage-card.sysvol::before { background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent); }
+.storage-icon { font-size: 2rem; margin-bottom: 1rem; }
+.storage-name { font-family: var(--heading); font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+.storage-desc { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6; }
+.storage-items { list-style: none; }
+.storage-items li {
+  font-family: var(--mono); font-size: 0.72rem; color: var(--text-secondary);
+  padding: 3px 0; display: flex; align-items: center; gap: 0.5rem;
+}
+.storage-items li::before { content: '▸'; color: var(--accent-cyan); }
+
+/* ─── DIVIDER ─── */
+.section-divider {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0;
+}
+
+/* ─── SCORE TRACKER ─── */
+.score-bar {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  display: flex; align-items: center; gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.score-label { font-family: var(--mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+.score-val { font-family: var(--heading); font-size: 1.5rem; color: var(--accent-cyan); }
+
+/* ─── CONCLUSION ─── */
+.conclusion-flow {
+  display: flex; flex-direction: column; align-items: center; gap: 0; margin: 3rem auto; max-width: 500px;
+}
+.conclusion-node {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 2.5rem;
+  text-align: center;
+  width: 100%;
+  transition: all 0.3s;
+}
+.conclusion-node:nth-child(1) { border-color: rgba(26,108,240,0.5); }
+.conclusion-node:nth-child(3) { border-color: rgba(26,108,240,0.6); }
+.conclusion-node:nth-child(5) { border-color: rgba(0,200,255,0.5); }
+.conclusion-node:nth-child(7) { border-color: rgba(0,232,122,0.5); }
+.conclusion-node:nth-child(9) { border-color: var(--success); background: rgba(0,232,122,0.06); color: var(--success); font-weight: 600; }
+.conclusion-arrow { color: var(--text-muted); padding: 4px 0; font-size: 1rem; }
+
+/* ─── CYBER RELEVANCE ─── */
+.cyber-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 2rem;
+}
+.cyber-item {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  border-left: 3px solid var(--danger);
+}
+.cyber-title { font-weight: 600; font-size: 0.88rem; margin-bottom: 0.5rem; color: var(--danger); }
+.cyber-desc { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* ─── TOPOLOGY DIAGRAM ─── */
+.topology {
+  display: flex; flex-direction: column; align-items: center; gap: 0; margin: 2rem auto; max-width: 420px;
+}
+.topo-node {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 2rem;
+  text-align: center;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+.topo-node.kali { border-color: rgba(224,48,80,0.5); color: var(--danger); }
+.topo-node.dc { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.topo-node.win { border-color: rgba(26,108,240,0.5); color: #7ab8f5; }
+.topo-node.domain { border-color: var(--success); color: var(--success); background: rgba(0,232,122,0.05); }
+.topo-arrow { color: var(--text-muted); padding: 2px 0; }
+
+/* ─── LOGIN COMPARE ─── */
+.login-compare {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;
+}
+.login-box {
+  background: #010812;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.login-box-header {
+  padding: 0.75rem 1rem;
+  font-family: var(--mono); font-size: 0.65rem; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.login-box-body { padding: 1.5rem; font-family: var(--mono); }
+.login-prompt { color: var(--text-muted); font-size: 0.72rem; margin-bottom: 0.5rem; }
+.login-input { color: var(--accent-cyan); font-size: 1rem; font-weight: 500; }
+
+/* ─── PHASE BADGE ─── */
+.phase-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--mono); font-size: 0.6rem; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--accent-blue);
+  background: rgba(26,108,240,0.1); border: 1px solid rgba(26,108,240,0.25);
+  padding: 4px 12px; border-radius: 2px;
+  margin-bottom: 1rem;
+}
+
+/* ─── MEMBER vs DC ─── */
+.member-dc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .split-grid,.scenario-wrap,.storage-cards,.member-dc-grid,.login-compare{ grid-template-columns:1fr; }
+  .hero-topology{ display:none; }
+  nav .nav-links{ display:none; }
+}
+
+/* ─── ANIMATIONS ─── */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-in-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.section-bg-alt {
+  background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(5,15,42,0.5) 50%, var(--bg-primary) 100%);
+}
+
+.highlight-text { color: var(--accent-cyan); }
+.highlight-green { color: var(--success); }
+.highlight-red { color: var(--danger); }
+
+/* ─── PROMOTION FLOW ─── */
+.promotion-steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 2rem;
+}
+.promo-step {
+  background: var(--bg-glass); border: 1px solid var(--border); border-radius: 8px;
+  padding: 1.25rem; text-align: center;
+}
+.promo-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--accent-blue);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.75rem; color: var(--accent-cyan);
+  margin: 0 auto 0.75rem;
+}
+.promo-title { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.35rem; }
+.promo-desc { font-size: 0.72rem; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="nav-brand">AD DS Academy</div>
+  <div class="nav-status">
+    <div class="status-dot"><span class="dot"></span> DC Online</div>
+    <div class="status-dot"><span class="dot"></span> DNS Running</div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link" onclick="scrollTo('section-concepts')">Concepts</a>
+    <a class="nav-link" onclick="scrollTo('section-install')">Install</a>
+    <a class="nav-link" onclick="scrollTo('section-adds')">AD DS</a>
+    <a class="nav-link" onclick="scrollTo('section-lab')">Lab</a>
+    <a class="nav-link" onclick="scrollTo('section-quiz')">Quiz</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <svg class="hero-topology" viewBox="0 0 260 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="90" y="10" width="80" height="50" rx="6" fill="rgba(0,200,255,0.08)" stroke="rgba(0,200,255,0.4)" stroke-width="1"/>
+    <text x="130" y="40" text-anchor="middle" fill="#00c8ff" font-size="10" font-family="JetBrains Mono">DC-01</text>
+    <line x1="130" y1="60" x2="60" y2="120" stroke="rgba(0,200,255,0.2)" stroke-width="1" stroke-dasharray="4,3">
+      <animate attributeName="stroke-dashoffset" from="0" to="-14" dur="1s" repeatCount="indefinite"/>
+    </line>
+    <line x1="130" y1="60" x2="200" y2="120" stroke="rgba(0,200,255,0.2)" stroke-width="1" stroke-dasharray="4,3">
+      <animate attributeName="stroke-dashoffset" from="0" to="-14" dur="1.2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="130" y1="60" x2="130" y2="120" stroke="rgba(26,108,240,0.3)" stroke-width="1" stroke-dasharray="4,3">
+      <animate attributeName="stroke-dashoffset" from="0" to="-14" dur="0.8s" repeatCount="indefinite"/>
+    </line>
+    <rect x="20" y="120" width="80" height="44" rx="6" fill="rgba(26,108,240,0.06)" stroke="rgba(26,108,240,0.3)" stroke-width="1"/>
+    <text x="60" y="146" text-anchor="middle" fill="#7ab8f5" font-size="9" font-family="JetBrains Mono">Client-01</text>
+    <rect x="90" y="120" width="80" height="44" rx="6" fill="rgba(26,108,240,0.06)" stroke="rgba(26,108,240,0.3)" stroke-width="1"/>
+    <text x="130" y="146" text-anchor="middle" fill="#7ab8f5" font-size="9" font-family="JetBrains Mono">Client-02</text>
+    <rect x="160" y="120" width="80" height="44" rx="6" fill="rgba(26,108,240,0.06)" stroke="rgba(26,108,240,0.3)" stroke-width="1"/>
+    <text x="200" y="146" text-anchor="middle" fill="#7ab8f5" font-size="9" font-family="JetBrains Mono">Client-03</text>
+    <circle cx="130" cy="35" r="3" fill="#00c8ff" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;0.2;0.8" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="130" y="220" text-anchor="middle" fill="rgba(0,200,255,0.3)" font-size="8" font-family="JetBrains Mono">corp.local</text>
+    <rect x="60" y="200" width="140" height="32" rx="20" fill="none" stroke="rgba(0,200,255,0.1)" stroke-width="1" stroke-dasharray="6,4"/>
+  </svg>
+
+  <div class="hero-badge">Enterprise Identity Academy — Windows Server & AD DS</div>
+  <h1>Windows Server &amp;<br>Active Directory Domain Services</h1>
+  <p class="hero-sub">Understand how enterprise networks centralize authentication, identity management, DNS, and policy enforcement using Active Directory.</p>
+
+  <div class="hero-feed">
+    <div class="feed-title">// Live Infrastructure Feed</div>
+    <div class="feed-item"><span class="feed-icon">✓</span> Domain Controller Online — corp.local</div>
+    <div class="feed-item"><span class="feed-icon">✓</span> DNS Service Running — 172.16.13.10</div>
+    <div class="feed-item"><span class="feed-icon">✓</span> Authentication Request Received</div>
+    <div class="feed-item"><span class="feed-icon">✓</span> Group Policy Applied</div>
+    <div class="feed-item"><span class="feed-icon">✓</span> User Authenticated — corp\jdoe</div>
+    <div class="feed-item"><span class="feed-icon">✓</span> Domain Joined Successfully</div>
+  </div>
+
+  <div class="hero-buttons">
+    <button class="btn-primary" onclick="document.getElementById('section-adds').scrollIntoView({behavior:'smooth'})">🚀 Launch AD Lab</button>
+    <button class="btn-secondary" onclick="document.getElementById('section-concepts').scrollIntoView({behavior:'smooth'})">View Concepts</button>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 2: CLIENT vs SERVER ═══ -->
+<section id="section-concepts">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 0 · Foundation</div>
+    <h2 class="section-title">Client OS vs Server OS</h2>
+    <p class="section-desc">Understanding the fundamental difference between a personal workstation and an enterprise server is the first conceptual foundation.</p>
+  </div>
+
+  <div class="split-grid">
+    <div class="split-card client">
+      <span class="split-tag">Client OS</span>
+      <h3 class="split-title">Windows 10 / 11</h3>
+      <div class="split-item">Designed for individual users and personal productivity</div>
+      <div class="split-item">Local user accounts managed on the machine itself</div>
+      <div class="split-item">Limited to apps, browsing, and office tasks</div>
+      <div class="split-item">Single-machine scope — no network-wide management</div>
+      <div class="split-item">No centralized policy or authentication control</div>
+    </div>
+    <div class="split-card server">
+      <span class="split-tag">Server OS</span>
+      <h3 class="split-title">Windows Server</h3>
+      <div class="split-item">Provides centralized services to multiple client machines</div>
+      <div class="split-item">Hosts roles: AD DS, DNS, IIS, File Server</div>
+      <div class="split-item">Network-wide identity, resource, and policy management</div>
+      <div class="split-item">Domain-based centralized authentication</div>
+      <div class="split-item">Always-on service provider for entire organization</div>
+    </div>
+  </div>
+
+  <div class="analogy-box" style="margin-top:2rem;">
+    <div class="analogy-label">Enterprise Analogy</div>
+    <div class="analogy-text">A Client OS is like an individual employee's desk. A Server OS is like the company's HR department, IT helpdesk, and security office combined — managing everyone's access, files, and policies from one central location.</div>
+  </div>
+
+  <div class="flow-diagram" style="margin-top:2rem;">
+    <div class="flow-node">Client Machines (Windows 10/11)</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node active">Centralized Windows Server</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node success">Authentication · Resources · Policies</div>
+  </div>
+</div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 3: WHY AD ═══ -->
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 0 · Justification</div>
+    <h2 class="section-title">Why Enterprises Need Active Directory</h2>
+    <p class="section-desc">Scaling identity management without a centralized system becomes an administrative nightmare at enterprise scale.</p>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-item">
+      <div class="info-value" style="color:var(--danger)">500</div>
+      <div class="info-label">Employees to manage</div>
+    </div>
+    <div class="info-item">
+      <div class="info-value" style="color:var(--danger)">500</div>
+      <div class="info-label">Individual computers</div>
+    </div>
+    <div class="info-item">
+      <div class="info-value" style="color:var(--danger)">500</div>
+      <div class="info-label">Local accounts without AD</div>
+    </div>
+    <div class="info-item">
+      <div class="info-value" style="color:var(--success)">1</div>
+      <div class="info-label">Domain Controller with AD</div>
+    </div>
+  </div>
+
+  <div class="scenario-wrap" style="margin-top:2rem;">
+    <div class="scenario-card bad">
+      <div class="scenario-title">❌ Without Active Directory</div>
+      <div class="split-item">Every account managed individually on each PC</div>
+      <div class="split-item" style="margin-top:0.5rem;">No centralized password or security policy</div>
+      <div class="split-item" style="margin-top:0.5rem;">Inconsistent security configurations</div>
+      <div class="split-item" style="margin-top:0.5rem;">Impossible to audit access across 500 machines</div>
+      <div class="split-item" style="margin-top:0.5rem;">Zero centralized control or visibility</div>
+    </div>
+    <div class="scenario-card good">
+      <div class="scenario-title">✓ With Active Directory</div>
+      <div class="split-item">Single identity per user across all systems</div>
+      <div class="split-item" style="margin-top:0.5rem;">Centralized security and password policies</div>
+      <div class="split-item" style="margin-top:0.5rem;">One login grants access to all authorized resources</div>
+      <div class="split-item" style="margin-top:0.5rem;">Full audit trail and centralized monitoring</div>
+      <div class="split-item" style="margin-top:0.5rem;">Policies enforced automatically on all machines</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 4: ROLE-BASED ARCHITECTURE ═══ -->
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 0 · Architecture</div>
+    <h2 class="section-title">Role-Based Architecture</h2>
+    <p class="section-desc">Windows Server starts as a generic OS with no enterprise services. Roles are installed to assign specific enterprise functions.</p>
+  </div>
+
+  <div class="analogy-box">
+    <div class="analogy-label">Core Concept</div>
+    <div class="analogy-text">A Windows Server without roles is like a newly built office space — empty rooms with no function. Installing roles is like placing desks, equipment, and staff into each room to create specific departments (HR, IT, Reception).</div>
+  </div>
+
+  <div class="role-grid" style="margin-top:2rem;">
+    <div class="role-card" style="--gradient:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan));">
+      <div class="role-icon" style="background:rgba(0,200,255,0.1);color:var(--accent-cyan)">🌐</div>
+      <div class="role-name">Web Server (IIS)</div>
+      <div class="role-desc">Hosts internal or external web applications, company portals, and HR dashboards. Clients access via browser.</div>
+      <div class="role-badge" style="background:rgba(0,200,255,0.1);color:var(--accent-cyan);border:1px solid rgba(0,200,255,0.3)">HTTP/HTTPS</div>
+    </div>
+    <div class="role-card" style="--gradient:linear-gradient(90deg,#3060b0,#6090d0);">
+      <div class="role-icon" style="background:rgba(96,144,208,0.1);color:#6090d0">📁</div>
+      <div class="role-name">File Server</div>
+      <div class="role-desc">Centralizes shared folders and organizational data. Employees access files based on group permissions from any machine.</div>
+      <div class="role-badge" style="background:rgba(96,144,208,0.1);color:#6090d0;border:1px solid rgba(96,144,208,0.3)">SMB / NTFS</div>
+    </div>
+    <div class="role-card" style="--gradient:linear-gradient(90deg,#0060c0,#0090e0);">
+      <div class="role-icon" style="background:rgba(0,144,224,0.1);color:#0090e0">🔍</div>
+      <div class="role-name">DNS Server</div>
+      <div class="role-desc">Resolves domain names to IP addresses. Enables clients to locate the Domain Controller to perform authentication.</div>
+      <div class="role-badge" style="background:rgba(0,144,224,0.1);color:#0090e0;border:1px solid rgba(0,144,224,0.3)">Name Resolution</div>
+    </div>
+    <div class="role-card" style="--gradient:linear-gradient(90deg,var(--accent-blue),#3080ff);">
+      <div class="role-icon" style="background:rgba(26,108,240,0.15);color:var(--accent-blue)">🧠</div>
+      <div class="role-name">AD DS (Domain Controller)</div>
+      <div class="role-desc">The most critical role. Handles all authentication, authorization, policy enforcement, and centralized identity management.</div>
+      <div class="role-badge" style="background:rgba(26,108,240,0.15);color:#7ab8f5;border:1px solid rgba(26,108,240,0.3)">Identity Authority</div>
+    </div>
+  </div>
+
+  <div class="flow-diagram" style="margin-top:2.5rem;">
+    <div class="flow-node">Generic Windows Server (No Roles)</div>
+    <div class="flow-arrow">↓ Install Role</div>
+    <div class="flow-node" style="border-color:rgba(0,200,255,0.3)">IIS Role → Web Server</div>
+    <div class="flow-arrow">↓ Install Role</div>
+    <div class="flow-node" style="border-color:var(--accent-blue)">AD DS Role → Domain Controller</div>
+    <div class="flow-arrow">↓ Install Role</div>
+    <div class="flow-node success">DNS Role → Name Resolution Server</div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTIONS 5-7: VM SETUP + INSTALLATION ═══ -->
+<section id="section-install">
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 1 · Lab Setup</div>
+    <h2 class="section-title">Windows Server VM Setup</h2>
+    <p class="section-desc">Build the virtual enterprise server environment using VirtualBox before any role installation.</p>
+  </div>
+
+  <div class="flow-diagram">
+    <div class="flow-node">Host Machine (Your Computer)</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node active">VirtualBox Hypervisor</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node">Windows Server VM</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node success">Enterprise Lab Environment</div>
+  </div>
+
+  <div class="step-list" style="margin-top:2rem;">
+    <div class="step-item">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <div class="step-title">Create New Virtual Machine</div>
+        <div class="step-desc">Open VirtualBox → New. Name: WIN-SERVER-AD, Type: Microsoft Windows, Version: Windows Server (64-bit). Dedicated VMs mirror real enterprise isolated servers for stability and security.</div>
+        <span class="step-code">VirtualBox → New → WIN-SERVER-AD</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <div class="step-title">Configure RAM Allocation</div>
+        <div class="step-desc">Assign minimum 4 GB RAM. Servers process simultaneous requests from multiple clients — insufficient memory causes service crashes under authentication and policy loads.</div>
+        <span class="step-code">RAM: 4096 MB (minimum)</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <div class="step-title">Configure Virtual Hard Disk</div>
+        <div class="step-desc">Disk Type: VDI, Dynamically Allocated, Size: 60 GB. Servers require storage for event logs, AD database (NTDS.dit), installed roles, and system backups.</div>
+        <span class="step-code">VDI | Dynamic | 60 GB</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <div class="step-title">Attach Windows Server ISO</div>
+        <div class="step-desc">VM Settings → Storage → Controller → Empty disk → Attach ISO. The ISO acts as bootable installation media, identical to enterprise DVD or network deployment images.</div>
+        <span class="step-code">Settings → Storage → Attach ISO</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- ═══ SECTION 6-7: INSTALLATION + SERVER MANAGER ═══ -->
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 2 · Installation</div>
+    <h2 class="section-title">Windows Server Installation & Server Manager</h2>
+    <p class="section-desc">Deploy Windows Server with GUI and understand the centralized administration console.</p>
+  </div>
+
+  <div class="split-grid">
+    <div class="split-card client">
+      <span class="split-tag">Server Core</span>
+      <h3 class="split-title" style="font-size:0.95rem;">No GUI — Command Line Only</h3>
+      <div class="split-item">Maximum performance, reduced attack surface</div>
+      <div class="split-item">Used by advanced administrators in production</div>
+      <div class="split-item">All configuration via PowerShell / CMD</div>
+      <div class="split-item">Smaller footprint, fewer patches needed</div>
+    </div>
+    <div class="split-card server">
+      <span class="split-tag">Desktop Experience</span>
+      <h3 class="split-title" style="font-size:0.95rem;">Full GUI — Recommended for Beginners</h3>
+      <div class="split-item">Graphical Server Manager for role management</div>
+      <div class="split-item">ADUC, GPO Management consoles available</div>
+      <div class="split-item">Easier to configure and visualize services</div>
+      <div class="split-item">Standard choice for learning environments</div>
+    </div>
+  </div>
+
+  <div style="margin-top:2.5rem;">
+    <div class="phase-badge">Server Manager Dashboard</div>
+    <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1.5rem;">Server Manager launches automatically after login. It is the <span class="highlight-text">centralized administration console</span> for the entire server lifecycle — replacing the need to navigate multiple settings panels.</p>
+    <div class="role-grid">
+      <div class="glass-card">
+        <div style="font-family:var(--mono);font-size:0.65rem;color:var(--accent-cyan);margin-bottom:0.5rem;letter-spacing:1px;">LOCAL SERVER</div>
+        <div style="font-size:0.85rem;color:var(--text-secondary);">View and configure hostname, network adapter, Windows Update, and system properties.</div>
+      </div>
+      <div class="glass-card">
+        <div style="font-family:var(--mono);font-size:0.65rem;color:var(--accent-cyan);margin-bottom:0.5rem;letter-spacing:1px;">ADD ROLES & FEATURES</div>
+        <div style="font-size:0.85rem;color:var(--text-secondary);">Install server roles (IIS, AD DS, DNS) and supporting features via guided wizard.</div>
+      </div>
+      <div class="glass-card">
+        <div style="font-family:var(--mono);font-size:0.65rem;color:var(--accent-cyan);margin-bottom:0.5rem;letter-spacing:1px;">TOOLS MENU</div>
+        <div style="font-size:0.85rem;color:var(--text-secondary);">Access ADUC, DNS Manager, Group Policy Management, Event Viewer, and more.</div>
+      </div>
+      <div class="glass-card">
+        <div style="font-family:var(--mono);font-size:0.65rem;color:var(--accent-cyan);margin-bottom:0.5rem;letter-spacing:1px;">SERVICES</div>
+        <div style="font-size:0.85rem;color:var(--text-secondary);">Monitor and control the state of all running services — DNS, Kerberos, Netlogon, etc.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 9: IIS LIFECYCLE ═══ -->
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 5-7 · IIS Role Demo</div>
+    <h2 class="section-title">IIS Role: Full Service Lifecycle</h2>
+    <p class="section-desc">Demonstrates how Windows Server dynamically transforms into a web server by installing the IIS role — and reverts when removed. Roles are modular and dynamic, not permanent.</p>
+  </div>
+
+  <div class="flow-diagram">
+    <div class="flow-node">Generic Windows Server</div>
+    <div class="flow-arrow">↓ Install Web Server (IIS)</div>
+    <div class="flow-node active">Active Web Server</div>
+    <div class="flow-arrow">↓ Navigate to http://localhost</div>
+    <div class="flow-node success">IIS Default Page Loads ✓</div>
+    <div class="flow-arrow">↓ Remove IIS Role</div>
+    <div class="flow-node">Returns to Generic State</div>
+  </div>
+
+  <div class="step-list" style="margin-top:2rem;">
+    <div class="step-item">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <div class="step-title">Launch Add Roles and Features</div>
+        <div class="step-desc">Server Manager → Manage → Add Roles and Features. Modular installation means only required services are enabled, reducing attack surface and resource consumption.</div>
+        <span class="step-code">Manage → Add Roles and Features</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <div class="step-title">Select Role-Based Installation</div>
+        <div class="step-desc">Choose "Role-based or feature-based installation" to assign specific enterprise services to this server.</div>
+        <span class="step-code">Role-based or feature-based installation</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <div class="step-title">Select Web Server (IIS)</div>
+        <div class="step-desc">Tick Web Server (IIS) → Add Features when prompted. IIS enables hosting of HTTP/HTTPS websites, intranet portals, and web-based management dashboards.</div>
+        <span class="step-code">Roles → Web Server (IIS) → Add Features</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <div class="step-title">Validate via Browser</div>
+        <div class="step-desc">Open browser and navigate to http://localhost. IIS default welcome page confirms the web server service is active and HTTP requests are being processed.</div>
+        <span class="step-code">Browser → http://localhost</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <div class="step-title">Remove IIS Role (Lifecycle Demo)</div>
+        <div class="step-desc">Manage → Remove Roles and Features → Uncheck Web Server (IIS). Server reverts to generic state, ready for a different role like AD DS. Proves modular architecture.</div>
+        <span class="step-code">Manage → Remove Roles and Features</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 12: STATIC IP ═══ -->
+<section id="section-adds">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 1 · AD DS Prerequisite</div>
+    <h2 class="section-title">Why Static IP is Mandatory for Domain Controllers</h2>
+    <p class="section-desc">This is one of the most critical conceptual requirements. Without a static IP, the entire domain authentication system collapses.</p>
+  </div>
+
+  <div class="scenario-wrap">
+    <div class="scenario-card bad">
+      <div class="scenario-title">⚠ DHCP (Dynamic IP) — Failure Scenario</div>
+      <div class="flow-diagram" style="max-width:100%;">
+        <div class="flow-node danger" style="font-size:0.72rem;">DC gets IP: 172.16.13.10</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node" style="font-size:0.72rem;">DNS records store this IP</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node danger" style="font-size:0.72rem;">Server reboots → New IP: 172.16.13.25</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node danger" style="font-size:0.72rem;">DNS still points to old IP</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node danger" style="font-size:0.72rem;">❌ Authentication Fails — Domain Down</div>
+      </div>
+    </div>
+    <div class="scenario-card good">
+      <div class="scenario-title">✓ Static IP — Stable Scenario</div>
+      <div class="flow-diagram" style="max-width:100%;">
+        <div class="flow-node success" style="font-size:0.72rem;">DC always at 172.16.13.10</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node" style="font-size:0.72rem;">DNS records always accurate</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node" style="font-size:0.72rem;">Client Login → DNS Lookup</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node" style="font-size:0.72rem;">Resolve DC IP → Auth Request</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-node success" style="font-size:0.72rem;">✓ User Authenticated Successfully</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:2.5rem;">
+    <div class="phase-badge">Static IP Configuration Lab</div>
+    <div class="ip-config-box" style="margin-top:1rem;">
+      <div class="ip-row">
+        <span class="ip-key">IP Address</span>
+        <span class="ip-val">172.16.13.10</span>
+      </div>
+      <div class="ip-row">
+        <span class="ip-key">Subnet Mask</span>
+        <span class="ip-val">255.255.255.0</span>
+      </div>
+      <div class="ip-row">
+        <span class="ip-key">Default Gateway</span>
+        <span class="ip-val">172.16.13.1</span>
+      </div>
+      <div class="ip-row">
+        <span class="ip-key">Preferred DNS Server</span>
+        <span class="ip-val">172.16.13.10 ← points to itself</span>
+      </div>
+      <div class="ip-row">
+        <span class="ip-key">Subnet</span>
+        <span class="ip-val">172.16.13.0/24</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-list" style="margin-top:1.5rem;">
+    <div class="step-item">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <div class="step-title">Verify Current Configuration</div>
+        <div class="step-desc">Run ipconfig to see current IP. If assigned via DHCP, it will change on reboot — unsuitable for a Domain Controller.</div>
+        <span class="step-code">ipconfig</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <div class="step-title">Open Network Adapter Settings</div>
+        <div class="step-desc">Server Manager → Local Server → Click Ethernet → Change Adapter Options → Right-click Ethernet → Properties.</div>
+        <span class="step-code">Local Server → Ethernet → Properties</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <div class="step-title">Configure IPv4 Static Address</div>
+        <div class="step-desc">Select IPv4 → Properties → Use the following IP address. Enter 172.16.13.10 / 255.255.255.0. This gives the server a permanent network identity.</div>
+        <span class="step-code">IPv4 → Use following IP → 172.16.13.10</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <div class="step-title">Point DNS to Itself</div>
+        <div class="step-desc">Set Preferred DNS to 172.16.13.10 (same as server IP). Once AD DS is installed, this server will host DNS and resolve all domain queries internally.</div>
+        <span class="step-code">Preferred DNS: 172.16.13.10</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <div class="step-title">Verify Configuration</div>
+        <div class="step-desc">Run ipconfig to confirm static IP. Run ping 172.16.13.10 to confirm reachability. Static configuration confirmed.</div>
+        <span class="step-code">ipconfig | ping 172.16.13.10</span>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 14: DNS & AD ═══ -->
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 3 · Prerequisites</div>
+    <h2 class="section-title">DNS & Active Directory Relationship</h2>
+    <p class="section-desc">Active Directory <strong>cannot function without DNS</strong>. DNS is the navigation system that tells clients where to find the Domain Controller.</p>
+  </div>
+
+  <div class="analogy-box">
+    <div class="analogy-label">Real-World Analogy</div>
+    <div class="analogy-text">DNS is the phonebook of the domain. When a user wants to reach the Domain Controller (corp.local), DNS translates that name to an IP address (172.16.13.10) — just like looking up a company's address before sending a letter.</div>
+  </div>
+
+  <div class="auth-flow-container" id="dns-flow">
+    <div class="auth-node" id="dns-1">
+      <div class="node-label">Step 1</div>
+      <div class="node-title">User Enters Domain Credentials</div>
+    </div>
+    <div class="auth-connector">
+      <div class="arrow-line"></div>
+      <span>DNS Query</span>
+    </div>
+    <div class="auth-node" id="dns-2">
+      <div class="node-label">Step 2</div>
+      <div class="node-title">Client Queries DNS for corp.local</div>
+    </div>
+    <div class="auth-connector">
+      <div class="arrow-line"></div>
+      <span>Resolution</span>
+    </div>
+    <div class="auth-node" id="dns-3">
+      <div class="node-label">Step 3</div>
+      <div class="node-title">DNS Returns DC IP: 172.16.13.10</div>
+    </div>
+    <div class="auth-connector">
+      <div class="arrow-line"></div>
+      <span>Auth Request</span>
+    </div>
+    <div class="auth-node" id="dns-4">
+      <div class="node-label">Step 4</div>
+      <div class="node-title">Client Contacts Domain Controller</div>
+    </div>
+    <div class="auth-connector">
+      <div class="arrow-line"></div>
+      <span>Verification</span>
+    </div>
+    <div class="auth-node" id="dns-5">
+      <div class="node-label">Step 5</div>
+      <div class="node-title">Authentication Decision Made</div>
+    </div>
+    <button class="auth-play-btn" onclick="animateDnsFlow()">▶ Animate DNS Flow</button>
+  </div>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 15: INSTALL AD DS + DNS ═══ -->
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 3 · Role Installation</div>
+    <h2 class="section-title">Installing AD DS & DNS Roles</h2>
+    <p class="section-desc">Both roles must be installed together. AD DS provides identity management; DNS provides name resolution for domain services.</p>
+  </div>
+
+  <div class="step-list">
+    <div class="step-item">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <div class="step-title">Launch Add Roles and Features Wizard</div>
+        <div class="step-desc">Server Manager → Manage → Add Roles and Features. This is where the server's enterprise identity begins to take shape.</div>
+        <span class="step-code">Server Manager → Manage → Add Roles</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <div class="step-title">Select Role-Based Installation</div>
+        <div class="step-desc">Choose Role-based or feature-based installation. Confirms we are assigning specialized enterprise services, not just utility features.</div>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <div class="step-title">Select Active Directory Domain Services</div>
+        <div class="step-desc">Tick AD DS from the Roles list. Accept all additional required features when prompted. This installs the core identity management binaries.</div>
+        <span class="step-code">Roles → Active Directory Domain Services ✓</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <div class="step-title">Select DNS Server Role</div>
+        <div class="step-desc">Also tick DNS Server. DNS must be installed alongside AD DS so clients can locate the Domain Controller using the domain name (corp.local).</div>
+        <span class="step-code">Roles → DNS Server ✓</span>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <div class="step-title">Install and Confirm</div>
+        <div class="step-desc">Review selected roles and click Install. Wait for completion. Note: at this stage, AD DS binaries are installed but the server is NOT yet a Domain Controller.</div>
+        <span class="step-code">Install → Wait for Succeeded</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="analogy-box" style="margin-top:1.5rem;">
+    <div class="analogy-label">Important Distinction</div>
+    <div class="analogy-text">Installing AD DS role ≠ Becoming a Domain Controller. Think of it as installing the software required to run a bank — but the bank doesn't open for business until you officially register and promote it in the next step.</div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 16: MEMBER vs DC ═══ -->
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 4 · Concepts</div>
+    <h2 class="section-title">Member Server vs Domain Controller</h2>
+  </div>
+
+  <div class="member-dc-grid">
+    <div class="split-card client">
+      <span class="split-tag">Member Server</span>
+      <h3 class="split-title">Standalone Service Host</h3>
+      <div class="split-item">Provides specific services — IIS, File Server, etc.</div>
+      <div class="split-item">Uses local user accounts for authentication</div>
+      <div class="split-item">No authority over domain identities</div>
+      <div class="split-item">Cannot enforce domain-wide policies</div>
+      <div class="split-item">Joined to the domain but not an authority</div>
+    </div>
+    <div class="split-card server">
+      <span class="split-tag">Domain Controller</span>
+      <h3 class="split-title">Central Identity Authority</h3>
+      <div class="split-item">Stores entire AD database (NTDS.dit)</div>
+      <div class="split-item">Handles all domain authentication requests</div>
+      <div class="split-item">Enforces security policies across all machines</div>
+      <div class="split-item">Authoritative source of identity and access</div>
+      <div class="split-item">The "brain" of the entire enterprise network</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 17-18: PROMOTION + FOREST ═══ -->
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 4-5 · Promotion</div>
+    <h2 class="section-title">Domain Controller Promotion & Forest Creation</h2>
+    <p class="section-desc">Promotion is the moment the generic server officially becomes the central identity authority. Creating a forest establishes the top-level boundary of the AD environment.</p>
+  </div>
+
+  <div class="promotion-steps">
+    <div class="promo-step">
+      <div class="promo-num">1</div>
+      <div class="promo-title">Post-Install Notification</div>
+      <div class="promo-desc">After AD DS install, click the flag icon in Server Manager to see the promotion prompt.</div>
+    </div>
+    <div class="promo-step">
+      <div class="promo-num">2</div>
+      <div class="promo-title">Promote to DC</div>
+      <div class="promo-desc">Click "Promote this server to a domain controller" to launch the configuration wizard.</div>
+    </div>
+    <div class="promo-step">
+      <div class="promo-num">3</div>
+      <div class="promo-title">Add New Forest</div>
+      <div class="promo-desc">Select "Add a new forest" — this creates the top-level AD boundary. Enter root domain: corp.local</div>
+    </div>
+    <div class="promo-step">
+      <div class="promo-num">4</div>
+      <div class="promo-title">Set DSRM Password</div>
+      <div class="promo-desc">Directory Services Restore Mode password — used for AD recovery and maintenance. Store securely.</div>
+    </div>
+    <div class="promo-step">
+      <div class="promo-num">5</div>
+      <div class="promo-title">Confirm & Install</div>
+      <div class="promo-desc">Review configuration summary and click Install. Server reboots automatically as a Domain Controller.</div>
+    </div>
+    <div class="promo-step">
+      <div class="promo-num">6</div>
+      <div class="promo-title">Domain Controller Active</div>
+      <div class="promo-desc">After reboot, server is the authoritative identity provider for the corp.local domain environment.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;">
+    <div class="phase-badge">Active Directory Hierarchy Visualization</div>
+    <div class="ad-tree" style="margin-top:1.5rem;">
+      <div class="ad-level">
+        <div class="ad-node forest">🌲 Forest: corp.local</div>
+      </div>
+      <div class="ad-line"></div>
+      <div class="ad-level">
+        <div class="ad-node domain">🏛 Domain: corp.local</div>
+      </div>
+      <div class="ad-line"></div>
+      <div class="ad-spread">
+        <div class="ad-node ou">👥 Users OU</div>
+        <div class="ad-node ou">🖥 Computers OU</div>
+        <div class="ad-node ou">📋 Groups</div>
+        <div class="ad-node ou">📜 Policies (GPO)</div>
+      </div>
+      <div class="ad-line"></div>
+      <div class="ad-spread">
+        <div class="ad-node" style="font-size:0.65rem;">HR Dept</div>
+        <div class="ad-node" style="font-size:0.65rem;">IT Dept</div>
+        <div class="ad-node" style="font-size:0.65rem;">Finance</div>
+        <div class="ad-node" style="font-size:0.65rem;">Servers</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="analogy-box" style="margin-top:2rem;">
+    <div class="analogy-label">Forest vs Domain Explained</div>
+    <div class="analogy-text">
+      <strong>Forest</strong> = The entire company building (highest security boundary)<br>
+      <strong>Domain</strong> = A department floor within that building (corp.local)<br>
+      <strong>OU</strong> = Individual offices/teams within each floor (HR, IT, Finance)<br>
+      <strong>.local</strong> = Internal-only namespace, not exposed to the public internet
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 19: AUTH FLOW SIMULATOR ═══ -->
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 8 · Authentication</div>
+    <h2 class="section-title">Full Enterprise Authentication Flow Simulator</h2>
+    <p class="section-desc">This is the complete end-to-end visualization of how centralized authentication works in an Active Directory environment.</p>
+  </div>
+
+  <div class="auth-flow-container" id="auth-flow">
+    <div class="auth-node" id="af-1">
+      <div class="node-label">User Action</div>
+      <div class="node-title">👤 User Enters Domain Credentials</div>
+    </div>
+    <div class="auth-connector"><div class="arrow-line"></div><span>Network Request</span></div>
+    <div class="auth-node" id="af-2">
+      <div class="node-label">DNS Resolution</div>
+      <div class="node-title">🔍 DNS Lookup → corp.local</div>
+    </div>
+    <div class="auth-connector"><div class="arrow-line"></div><span>IP Resolved</span></div>
+    <div class="auth-node" id="af-3">
+      <div class="node-label">Location</div>
+      <div class="node-title">📍 Domain Controller Found: 172.16.13.10</div>
+    </div>
+    <div class="auth-connector"><div class="arrow-line"></div><span>Kerberos/NTLM</span></div>
+    <div class="auth-node" id="af-4">
+      <div class="node-label">Transmission</div>
+      <div class="node-title">🔒 Credentials Sent to DC (Encrypted)</div>
+    </div>
+    <div class="auth-connector"><div class="arrow-line"></div><span>Database Check</span></div>
+    <div class="auth-node" id="af-5">
+      <div class="node-label">Verification</div>
+      <div class="node-title">🗄 AD Database (NTDS.dit) Checked</div>
+    </div>
+    <div class="auth-connector"><div class="arrow-line"></div><span>Decision</span></div>
+    <div class="auth-node" id="af-6">
+      <div class="node-label">Result</div>
+      <div class="node-title">✅ Authentication Success — Session Token Issued</div>
+    </div>
+    <button class="auth-play-btn" onclick="animateAuthFlow()">▶ Simulate Authentication</button>
+  </div>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 20: NTDS.DIT & SYSVOL ═══ -->
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 6 · Internal Architecture</div>
+    <h2 class="section-title">NTDS.dit & SYSVOL — DC Internal Storage</h2>
+    <p class="section-desc">The Domain Controller stores two critical components that enable centralized identity management and policy enforcement across the entire domain.</p>
+  </div>
+
+  <div class="storage-cards">
+    <div class="storage-card ntds">
+      <div class="storage-icon">🗄</div>
+      <div class="storage-name">NTDS.dit</div>
+      <div class="storage-desc">The Active Directory database — the single source of truth for all identity information in the domain. If this is unavailable, no one can log in.</div>
+      <ul class="storage-items">
+        <li>Domain user accounts</li>
+        <li>Group memberships</li>
+        <li>Computer objects</li>
+        <li>Organizational Units (OUs)</li>
+        <li>Security policies and attributes</li>
+        <li>Password hashes (encrypted)</li>
+      </ul>
+    </div>
+    <div class="storage-card sysvol">
+      <div class="storage-icon">📂</div>
+      <div class="storage-name">SYSVOL</div>
+      <div class="storage-desc">Replicated shared folder containing Group Policy Objects and login scripts. Every domain-joined machine fetches policies from here on login.</div>
+      <ul class="storage-items">
+        <li>Group Policy Objects (GPOs)</li>
+        <li>Logon / startup scripts</li>
+        <li>Domain-wide configuration files</li>
+        <li>Security templates</li>
+        <li>Replicated across all DCs</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="flow-diagram" style="margin-top:2rem;">
+    <div class="flow-node">User Logs In to Domain Machine</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node active">DC checks NTDS.dit → Verifies Credentials</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node">DC fetches SYSVOL → Reads applicable GPOs</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node success">Policies Applied → Session Starts</div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 21: LOGIN COMPARE ═══ -->
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 8 · Authentication Shift</div>
+    <h2 class="section-title">Domain Login vs Local Login</h2>
+    <p class="section-desc">After promotion, the login context changes completely — from local SAM database verification to centralized Active Directory authentication.</p>
+  </div>
+
+  <div class="login-compare">
+    <div class="login-box">
+      <div class="login-box-header">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--danger);display:inline-block;"></span>
+        Before Promotion — Local Login
+      </div>
+      <div class="login-box-body">
+        <div class="login-prompt">Username:</div>
+        <div class="login-input">.\Administrator</div>
+        <div style="margin-top:1rem;font-size:0.72rem;color:var(--text-muted);">Verified against: Local SAM Database</div>
+        <div style="margin-top:0.5rem;font-size:0.72rem;color:var(--danger);">Scope: This machine only</div>
+      </div>
+    </div>
+    <div class="login-box">
+      <div class="login-box-header">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+        After Promotion — Domain Login
+      </div>
+      <div class="login-box-body">
+        <div class="login-prompt">Username:</div>
+        <div class="login-input" style="color:var(--success);">corp\Administrator</div>
+        <div style="margin-top:0.35rem;font-size:0.9rem;color:var(--text-secondary);">or: Administrator@corp.local</div>
+        <div style="margin-top:1rem;font-size:0.72rem;color:var(--text-muted);">Verified against: Active Directory (NTDS.dit)</div>
+        <div style="margin-top:0.5rem;font-size:0.72rem;color:var(--success);">Scope: Entire domain environment</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="analogy-box" style="margin-top:2rem;">
+    <div class="analogy-label">Why This Matters</div>
+    <div class="analogy-text">The <span class="highlight-text">corp\</span> prefix tells Windows to authenticate using the Domain Controller rather than the local system. This single shift represents the move from standalone machine identity to enterprise centralized identity management.</div>
+  </div>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 22: WHAT AD CONTROLS ═══ -->
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 9 · Capabilities</div>
+    <h2 class="section-title">What Active Directory Controls</h2>
+    <p class="section-desc">Once the Domain Controller is operational, Active Directory becomes the "brain" of the entire enterprise network.</p>
+  </div>
+
+  <div class="role-grid">
+    <div class="role-card" style="--gradient:linear-gradient(90deg,var(--accent-blue),var(--accent-cyan))">
+      <div class="role-icon" style="background:rgba(0,200,255,0.1);color:var(--accent-cyan)">👤</div>
+      <div class="role-name">User Accounts</div>
+      <div class="role-desc">All employee identities — usernames, passwords, attributes, department, email. One account works across all domain systems.</div>
+    </div>
+    <div class="role-card" style="--gradient:linear-gradient(90deg,#306090,#4080b0)">
+      <div class="role-icon" style="background:rgba(64,128,176,0.1);color:#4080b0">👥</div>
+      <div class="role-name">Groups & Permissions</div>
+      <div class="role-desc">Security and distribution groups. Control who has access to which resources — shared folders, printers, applications.</div>
+    </div>
+    <div class="role-card" style="--gradient:linear-gradient(90deg,#204080,#2060c0)">
+      <div class="role-icon" style="background:rgba(32,64,128,0.2);color:#6090d0">📜</div>
+      <div class="role-name">Group Policy (GPO)</div>
+      <div class="role-desc">Enforce password complexity, desktop restrictions, software deployment, and security settings across all domain machines automatically.</div>
+    </div>
+    <div class="role-card" style="--gradient:linear-gradient(90deg,#0a2050,#1040a0)">
+      <div class="role-icon" style="background:rgba(26,108,240,0.12);color:var(--accent-blue)">🖥</div>
+      <div class="role-name">Computer Objects</div>
+      <div class="role-desc">Every machine joined to the domain has an object in AD. Enables centralized management, remote administration, and policy targeting.</div>
+    </div>
+    <div class="role-card" style="--gradient:linear-gradient(90deg,#002040,#004080)">
+      <div class="role-icon" style="background:rgba(0,100,200,0.1);color:#4090d0">🔐</div>
+      <div class="role-name">Authentication</div>
+      <div class="role-desc">Kerberos-based centralized authentication. Every domain login flows through the DC for verification — no local machine involvement.</div>
+    </div>
+    <div class="role-card" style="--gradient:linear-gradient(90deg,#003060,#005090)">
+      <div class="role-icon" style="background:rgba(0,80,160,0.12);color:#3070c0">📁</div>
+      <div class="role-name">Shared Resources</div>
+      <div class="role-desc">Centrally manage access to shared folders, printers, and network resources based on group membership and OU placement.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 23: LAB ARCHITECTURE ═══ -->
+<section id="section-lab">
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 10 · Lab Environment</div>
+    <h2 class="section-title">Active Directory Lab Architecture</h2>
+    <p class="section-desc">An isolated enterprise lab environment simulating a real domain network with attacker, domain controller, and client machines.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;">
+    <div>
+      <div class="topology">
+        <div class="topo-node kali">🐉 Kali Linux (Attacker Machine)</div>
+        <div class="topo-arrow">↕</div>
+        <div class="topo-node dc">🧠 Windows Server 2022 (DC-01 · corp.local)</div>
+        <div class="topo-arrow">↕</div>
+        <div class="topo-node win">🖥 Windows 11 Client (Domain Joined)</div>
+        <div class="topo-arrow">↓</div>
+        <div class="topo-node domain">🌐 Isolated Internal Domain Network (172.16.13.0/24)</div>
+      </div>
+    </div>
+    <div>
+      <div class="phase-badge">Network Configuration</div>
+      <div class="ip-config-box" style="margin-top:1rem;">
+        <div class="ip-row"><span class="ip-key">Domain</span><span class="ip-val">corp.local</span></div>
+        <div class="ip-row"><span class="ip-key">DC IP</span><span class="ip-val">172.16.13.10</span></div>
+        <div class="ip-row"><span class="ip-key">Client IP</span><span class="ip-val">172.16.13.20</span></div>
+        <div class="ip-row"><span class="ip-key">Kali IP</span><span class="ip-val">172.16.13.30</span></div>
+        <div class="ip-row"><span class="ip-key">Subnet</span><span class="ip-val">172.16.13.0/24</span></div>
+        <div class="ip-row"><span class="ip-key">Network Type</span><span class="ip-val">Host-Only / Internal</span></div>
+      </div>
+      <div class="analogy-box" style="margin-top:1rem;">
+        <div class="analogy-label">Why Isolated?</div>
+        <div class="analogy-text">Isolation prevents lab traffic from affecting real networks and allows safe simulation of attacks, authentication flows, and domain operations.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 24: CYBER RELEVANCE ═══ -->
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 10 · Security</div>
+    <h2 class="section-title">Cybersecurity Relevance of Active Directory</h2>
+    <p class="section-desc">Active Directory is one of the most targeted systems in enterprise penetration testing. Compromising the DC means controlling the entire organization.</p>
+  </div>
+
+  <div class="flow-diagram" style="margin-bottom:2rem;">
+    <div class="flow-node danger">Attacker Compromises Domain Controller</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node danger">Full Control over All User Accounts</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node danger">Access to All Domain-Joined Systems</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node danger">NTDS.dit Exfiltrated — All Password Hashes Stolen</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-node danger">Complete Enterprise Compromise</div>
+  </div>
+
+  <div class="cyber-grid">
+    <div class="cyber-item">
+      <div class="cyber-title">Centralized Authentication</div>
+      <div class="cyber-desc">One system controls all logins. A single compromise gives attackers control over every user account in the organization.</div>
+    </div>
+    <div class="cyber-item">
+      <div class="cyber-title">Privileged Accounts</div>
+      <div class="cyber-desc">Domain Admin accounts are prime targets. Kerberoasting and Pass-the-Hash attacks target high-privilege AD credentials.</div>
+    </div>
+    <div class="cyber-item">
+      <div class="cyber-title">Trust Relationships</div>
+      <div class="cyber-desc">Domain and forest trusts can be abused to laterally move between networks. Attackers pivot through trusted domains.</div>
+    </div>
+    <div class="cyber-item">
+      <div class="cyber-title">NTDS.dit Extraction</div>
+      <div class="cyber-desc">If attackers gain DC access, they can dump NTDS.dit to extract all password hashes offline — compromising every account.</div>
+    </div>
+    <div class="cyber-item">
+      <div class="cyber-title">GPO Abuse</div>
+      <div class="cyber-desc">Malicious Group Policy Objects can deploy malware, create backdoors, or disable security tools across all domain machines simultaneously.</div>
+    </div>
+    <div class="cyber-item">
+      <div class="cyber-title">Lateral Movement</div>
+      <div class="cyber-desc">AD's trust model enables attackers to move laterally using stolen credentials or Kerberos tickets — Pass-the-Ticket, Golden Ticket attacks.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 25: POWERSHELL TERMINAL ═══ -->
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Phase 10 · Hands-On</div>
+    <h2 class="section-title">Interactive PowerShell / CMD Lab Simulator</h2>
+    <p class="section-desc">Practice essential Windows Server commands in this simulated terminal. Click a command or type below.</p>
+  </div>
+
+  <div class="terminal-sim">
+    <div class="terminal-sim-header">
+      <span class="t-dot r"></span><span class="t-dot y"></span><span class="t-dot g"></span>
+      <span style="font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);margin-left:0.5rem;">Windows PowerShell — corp\Administrator</span>
+      <span class="t-title">DC-01 · corp.local</span>
+    </div>
+    <div class="terminal-sim-body" id="term-output">
+      <div class="terminal-output-line info"># Windows Server & AD DS Command Lab</div>
+      <div class="terminal-output-line info"># Click a command below or type in the input field</div>
+      <div class="terminal-output-line">&nbsp;</div>
+    </div>
+    <div style="padding:0 1.25rem 1.25rem;">
+      <div class="cmd-hints">
+        <span class="cmd-hint" onclick="runCmd('ipconfig')">ipconfig</span>
+        <span class="cmd-hint" onclick="runCmd('hostname')">hostname</span>
+        <span class="cmd-hint" onclick="runCmd('systeminfo')">systeminfo</span>
+        <span class="cmd-hint" onclick="runCmd('ping 172.16.13.10')">ping 172.16.13.10</span>
+        <span class="cmd-hint" onclick="runCmd('nslookup corp.local')">nslookup corp.local</span>
+        <span class="cmd-hint" onclick="runCmd('net user')">net user</span>
+        <span class="cmd-hint" onclick="runCmd('Get-ADUser -Filter *')">Get-ADUser</span>
+        <span class="cmd-hint" onclick="runCmd('nltest /dclist:corp.local')">nltest /dclist</span>
+        <span class="cmd-hint" onclick="runCmd('netstat -an')">netstat -an</span>
+        <span class="cmd-hint" onclick="clearTerm()">clear</span>
+      </div>
+      <div class="terminal-input-row">
+        <span class="terminal-prompt">PS C:\Users\Administrator&gt;</span>
+        <input class="terminal-input" id="term-input" placeholder="Type a command..." onkeydown="handleTermKey(event)">
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 26: QUIZ ═══ -->
+<section id="section-quiz">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Assessment</div>
+    <h2 class="section-title">AD DS Knowledge Assessment</h2>
+    <p class="section-desc">Test your understanding of Windows Server and Active Directory fundamentals.</p>
+  </div>
+
+  <div class="score-bar">
+    <div>
+      <div class="score-label">Current Score</div>
+      <div class="score-val" id="score-display">0 / 6</div>
+    </div>
+    <div style="flex:1;">
+      <div class="score-label" style="margin-bottom:0.5rem;">Progress</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="score-bar" style="width:0%"></div></div>
+    </div>
+    <button class="btn-secondary" style="font-size:0.7rem;padding:8px 16px;" onclick="resetQuiz()">Reset Quiz</button>
+  </div>
+
+  <div class="quiz-card">
+    <div class="quiz-q">1. Why must a Domain Controller always have a static IP address?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',1)">To improve network speed and reduce latency</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'correct',1)">Because DNS maps the domain name to the DC's IP — if it changes, clients cannot locate the DC and authentication fails</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',1)">Static IP is required only for web servers, not domain controllers</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',1)">To enable the server to host multiple roles simultaneously</button>
+    </div>
+    <div class="quiz-feedback" id="qf-1"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="quiz-q">2. What does NTDS.dit store in a Domain Controller?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',2)">Group Policy Objects and logon scripts</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',2)">IIS web server configuration files</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'correct',2)">The Active Directory database — all user accounts, groups, computers, passwords, and policies</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',2)">DNS zone records and name resolution data</button>
+    </div>
+    <div class="quiz-feedback" id="qf-2"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="quiz-q">3. What happens when a client machine tries to log into the domain?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',3)">The client verifies credentials against its own local SAM database</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'correct',3)">The client queries DNS to locate the DC, then sends credentials to the Domain Controller for verification</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',3)">The client connects directly to SYSVOL and reads policy files</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',3)">IIS handles the authentication request on behalf of Active Directory</button>
+    </div>
+    <div class="quiz-feedback" id="qf-3"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="quiz-q">4. What is the difference between a Member Server and a Domain Controller?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',4)">A Member Server uses more RAM than a Domain Controller</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',4)">They are the same — both handle authentication equally</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'correct',4)">A Member Server provides specific services (IIS, File) but a Domain Controller is the central identity authority that authenticates all domain users</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',4)">Domain Controllers can only run DNS — they cannot host other roles</button>
+    </div>
+    <div class="quiz-feedback" id="qf-4"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="quiz-q">5. Why does Active Directory require DNS to function?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',5)">DNS provides the GUI interface for Active Directory Users and Computers</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'correct',5)">Clients use DNS to resolve the domain name (corp.local) to the Domain Controller's IP address before authentication can begin</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',5)">DNS stores password hashes for faster authentication</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',5)">AD only uses DNS to generate NetBIOS names for legacy systems</button>
+    </div>
+    <div class="quiz-feedback" id="qf-5"></div>
+  </div>
+
+  <div class="quiz-card">
+    <div class="quiz-q">6. What is the purpose of the SYSVOL folder on a Domain Controller?</div>
+    <div class="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',6)">SYSVOL stores the Windows Server installation files and ISO images</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',6)">SYSVOL is the Active Directory database that stores user account information</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'wrong',6)">SYSVOL is the IIS web root folder for hosting web applications</button>
+      <button class="quiz-opt" onclick="checkAnswer(this,'correct',6)">SYSVOL stores Group Policy Objects and logon scripts that are replicated to all DCs and applied to domain machines</button>
+    </div>
+    <div class="quiz-feedback" id="qf-6"></div>
+  </div>
+</div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ═══ SECTION 27: CONCLUSION ═══ -->
+<div class="section-bg-alt">
+<div class="section-wrap fade-in-up">
+  <div class="section-header">
+    <div class="section-label">Conclusion</div>
+    <h2 class="section-title">The Complete Transformation</h2>
+    <p class="section-desc" style="max-width:700px;">"Active Directory transforms standalone systems into centralized enterprise infrastructure — creating a single identity authority that controls authentication, policy, and access across the entire organization."</p>
+  </div>
+
+  <div class="conclusion-flow">
+    <div class="conclusion-node">
+      <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);margin-bottom:0.25rem;">Step 1</div>
+      Generic Windows Server
+    </div>
+    <div class="conclusion-arrow">↓</div>
+    <div class="conclusion-node">
+      <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);margin-bottom:0.25rem;">Step 2</div>
+      Configure Static IP + DNS
+    </div>
+    <div class="conclusion-arrow">↓</div>
+    <div class="conclusion-node">
+      <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);margin-bottom:0.25rem;">Step 3</div>
+      Install AD DS + DNS Roles
+    </div>
+    <div class="conclusion-arrow">↓</div>
+    <div class="conclusion-node">
+      <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);margin-bottom:0.25rem;">Step 4</div>
+      Promote to Domain Controller
+    </div>
+    <div class="conclusion-arrow">↓</div>
+    <div class="conclusion-node">
+      <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);margin-bottom:0.25rem;">Step 5</div>
+      Create Forest: corp.local
+    </div>
+    <div class="conclusion-arrow">↓</div>
+    <div class="conclusion-node">
+      <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);margin-bottom:0.25rem;">Result</div>
+      ✅ Centralized Enterprise Identity Management
+    </div>
+  </div>
+
+  <div class="info-grid" style="margin-top:3rem;">
+    <div class="info-item">
+      <div class="info-value">AD DS</div>
+      <div class="info-label">Identity Management Role</div>
+    </div>
+    <div class="info-item">
+      <div class="info-value">DNS</div>
+      <div class="info-label">Name Resolution Service</div>
+    </div>
+    <div class="info-item">
+      <div class="info-value">corp.local</div>
+      <div class="info-label">Internal Domain Namespace</div>
+    </div>
+    <div class="info-item">
+      <div class="info-value">DC-01</div>
+      <div class="info-label">Enterprise Identity Authority</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:4rem;padding:2rem;background:var(--bg-glass);border:1px solid var(--border-bright);border-radius:12px;">
+    <div style="font-family:var(--heading);font-size:0.7rem;letter-spacing:3px;color:var(--accent-cyan);margin-bottom:1rem;text-transform:uppercase;">Next Session</div>
+    <div style="font-size:1.1rem;font-weight:600;margin-bottom:0.75rem;">AD Object Management</div>
+    <div style="color:var(--text-secondary);font-size:0.88rem;max-width:500px;margin:0 auto;">
+      Create domain users, manage group memberships, design Organizational Unit hierarchies, and apply Group Policy Objects for centralized enterprise control.
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap;">
+      <span style="font-family:var(--mono);font-size:0.7rem;padding:4px 12px;border:1px solid var(--border);border-radius:2px;color:var(--text-muted);">Users & Groups</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;padding:4px 12px;border:1px solid var(--border);border-radius:2px;color:var(--text-muted);">Organizational Units</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;padding:4px 12px;border:1px solid var(--border);border-radius:2px;color:var(--text-muted);">Group Policy (GPO)</span>
+      <span style="font-family:var(--mono);font-size:0.7rem;padding:4px 12px;border:1px solid var(--border);border-radius:2px;color:var(--text-muted);">Delegation Control</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer style="text-align:center;padding:2rem;border-top:1px solid var(--border);font-family:var(--mono);font-size:0.65rem;color:var(--text-muted);">
+  Windows Server &amp; AD DS Academy · Enterprise Identity Management · corp.local
+</footer>
+
+<script>
+// ─── SCROLL ANIMATIONS ───
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.1});
+document.querySelectorAll('.fade-in-up').forEach(el=>observer.observe(el));
+
+function scrollTo(id){ document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
+
+// ─── AUTH FLOW ANIMATION ───
+function animateAuthFlow(){
+  const nodes = ['af-1','af-2','af-3','af-4','af-5','af-6'];
+  nodes.forEach(n=>document.getElementById(n)?.classList.remove('highlight'));
+  nodes.forEach((n,i)=>{
+    setTimeout(()=>{ document.getElementById(n)?.classList.add('highlight'); },i*700);
+    setTimeout(()=>{ if(i<nodes.length-1) document.getElementById(n)?.classList.remove('highlight'); },i*700+600);
+  });
+}
+
+function animateDnsFlow(){
+  const nodes = ['dns-1','dns-2','dns-3','dns-4','dns-5'];
+  nodes.forEach(n=>document.getElementById(n)?.classList.remove('highlight'));
+  nodes.forEach((n,i)=>{
+    setTimeout(()=>{ document.getElementById(n)?.classList.add('highlight'); },i*600);
+    setTimeout(()=>{ if(i<nodes.length-1) document.getElementById(n)?.classList.remove('highlight'); },i*600+550);
+  });
+}
+
+// ─── TERMINAL SIMULATOR ───
+const cmdDB = {
+  'ipconfig': `Windows IP Configuration\n\nEthernet adapter Ethernet:\n   Connection-specific DNS Suffix: corp.local\n   IPv4 Address . . . . . . . . .: 172.16.13.10\n   Subnet Mask . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . : 172.16.13.1`,
+  'hostname': `DC-01`,
+  'systeminfo': `Host Name:               DC-01\nOS Name:                 Microsoft Windows Server 2022 Standard\nOS Version:              10.0.20348 Build 20348\nDomain:                  corp.local\nLogon Server:            \\\\DC-01\nSystem Type:             x64-based PC\nTotal Physical Memory:   4,096 MB`,
+  'ping 172.16.13.10': `Pinging 172.16.13.10 with 32 bytes of data:\nReply from 172.16.13.10: bytes=32 time<1ms TTL=128\nReply from 172.16.13.10: bytes=32 time<1ms TTL=128\nReply from 172.16.13.10: bytes=32 time<1ms TTL=128\nReply from 172.16.13.10: bytes=32 time<1ms TTL=128\n\nPing statistics for 172.16.13.10:\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`,
+  'nslookup corp.local': `Server:  DC-01.corp.local\nAddress:  172.16.13.10\n\nName:    corp.local\nAddress:  172.16.13.10`,
+  'net user': `User accounts for \\\\DC-01\n\n-------------------------------------------------------------------------------\nAdministrator            Guest                    krbtgt\njdoe                     jsmith                   hradmin\nThe command completed successfully.`,
+  'get-aduser -filter *': `DistinguishedName : CN=John Doe,OU=Users,DC=corp,DC=local\nEnabled           : True\nGivenName         : John\nName              : John Doe\nSamAccountName    : jdoe\nSID               : S-1-5-21-...\nSurname           : Doe\nUserPrincipalName : jdoe@corp.local\n\n[Additional users returned...]`,
+  'nltest /dclist:corp.local': `Get list of DCs in domain 'corp.local' from '\\\\DC-01'.\n    DC-01.corp.local [PDC]  [DS] Site: Default-First-Site-Name\nThe command completed successfully`,
+  'netstat -an': `Active Connections\n  Proto  Local Address      Foreign Address    State\n  TCP    0.0.0.0:53         0.0.0.0:0          LISTENING\n  TCP    0.0.0.0:88         0.0.0.0:0          LISTENING\n  TCP    0.0.0.0:135        0.0.0.0:0          LISTENING\n  TCP    0.0.0.0:389        0.0.0.0:0          LISTENING\n  TCP    0.0.0.0:445        0.0.0.0:0          LISTENING\n  TCP    0.0.0.0:636        0.0.0.0:0          LISTENING\n  TCP    0.0.0.0:3268       0.0.0.0:0          LISTENING`,
+};
+
+function addLine(cls, text){
+  const out = document.getElementById('term-output');
+  text.split('\n').forEach(line=>{
+    const d = document.createElement('div');
+    d.className = 'terminal-output-line' + (cls?' '+cls:'');
+    d.textContent = line;
+    out.appendChild(d);
+  });
+  out.scrollTop = out.scrollHeight;
+}
+
+function runCmd(cmd){
+  addLine('cmd', `PS C:\\Users\\Administrator> ${cmd}`);
+  const key = cmd.trim().toLowerCase();
+  const result = cmdDB[key] || `'${cmd}' : The term is not recognized.\nFor Windows Server commands, try: ipconfig, hostname, systeminfo, ping, nslookup, net user`;
+  addLine('', result);
+  addLine('', '');
+  document.getElementById('term-input').value = '';
+}
+
+function clearTerm(){
+  const out = document.getElementById('term-output');
+  out.innerHTML = '<div class="terminal-output-line info"># Terminal cleared</div><div class="terminal-output-line">&nbsp;</div>';
+}
+
+function handleTermKey(e){
+  if(e.key==='Enter'){
+    const val = e.target.value.trim();
+    if(val){ runCmd(val); e.target.value=''; }
+  }
+}
+
+// ─── QUIZ ───
+let score = 0;
+let answered = new Set();
+const totalQ = 6;
+const feedback = {
+  1: {ok:'Correct! DNS depends on the DC having a stable, predictable IP. If it changes, DNS breaks and no one can authenticate.', bad:'Not quite. The static IP requirement is specifically about DNS reliability — DNS must always point to the right IP for authentication to work.'},
+  2: {ok:'Correct! NTDS.dit is the core AD database — it stores every identity in the domain.', bad:'Close, but NTDS.dit stores user accounts, groups, and identity data. SYSVOL handles policies and scripts.'},
+  3: {ok:'Correct! The full flow is: Client → DNS Lookup → DC IP → Send credentials → DC verifies.', bad:'Not quite. Domain login never uses the local SAM database — it always goes through DNS to find and contact the Domain Controller.'},
+  4: {ok:'Correct! A Member Server hosts services but the Domain Controller is the central identity authority.', bad:'Not quite. The key difference is that a Domain Controller handles all authentication and policy enforcement — a Member Server cannot do this.'},
+  5: {ok:'Correct! DNS is the navigation system. Without it, clients have no way to locate the Domain Controller.', bad:'Not quite. DNS resolves domain names to IP addresses — this is the only way clients know where to send authentication requests.'},
+  6: {ok:'Correct! SYSVOL distributes Group Policies and scripts to all domain machines on every login.', bad:'Not quite. SYSVOL stores Group Policy Objects and logon scripts — not the AD database (that\'s NTDS.dit).'},
+};
+
+function checkAnswer(btn, result, qNum){
+  if(answered.has(qNum)) return;
+  answered.add(qNum);
+  const opts = btn.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.disabled=true);
+  const fb = document.getElementById(`qf-${qNum}`);
+  if(result==='correct'){
+    btn.classList.add('correct');
+    score++;
+    fb.className='quiz-feedback show ok';
+    fb.textContent='✓ '+feedback[qNum].ok;
+  } else {
+    btn.classList.add('wrong');
+    fb.className='quiz-feedback show bad';
+    fb.textContent='✗ '+feedback[qNum].bad;
+  }
+  document.getElementById('score-display').textContent=`${score} / ${totalQ}`;
+  document.getElementById('score-bar').style.width=`${(score/totalQ)*100}%`;
+}
+
+function resetQuiz(){
+  score=0; answered.clear();
+  document.getElementById('score-display').textContent=`0 / ${totalQ}`;
+  document.getElementById('score-bar').style.width='0%';
+  document.querySelectorAll('.quiz-opt').forEach(o=>{
+    o.classList.remove('correct','wrong');
+    o.disabled=false;
+  });
+  document.querySelectorAll('.quiz-feedback').forEach(f=>{
+    f.className='quiz-feedback';
+    f.textContent='';
+  });
+}
+</script>
+</body>
+</html>
